@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Apúntate! 2 – Unidad 1 Quest | Spanisch 8. Klasse</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka für Gaming-Akzente -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tone.js für dezente, spielerische Sound-Effekte ohne externe Audiodateien -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        game: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        espana: {
+                            red: '#ef4444',
+                            yellow: '#eab308',
+                            emerald: '#10b981',
+                            sky: '#0ea5e9',
+                            violet: '#8b5cf6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Benutzerdefinierte Animationen & Scrollbars */
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        @keyframes pop-in {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-short { animation: bounce-short 0.5s ease-in-out; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-pop-in { animation: pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* 3D Button Effekt wie bei Duolingo */
+        .btn-3d {
+            transition: all 0.1s ease;
+            border-bottom-width: 4px;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        /* Versteckte Scrollbars für horizontale Leisten */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-amber-300 selection:text-slate-900">
+
+    <!-- TOP NAVIGATION / HUD -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo / Home Button -->
+            <button onclick="app.goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 via-amber-500 to-yellow-400 flex items-center justify-center text-white font-game font-bold text-xl shadow-md group-hover:scale-105 transition-transform">
+                    ¡Es!
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="font-game font-bold text-lg leading-tight text-slate-900 dark:text-white">¡Apúntate! 2</h1>
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Unidad 1 • Klasse 8</p>
+                </div>
+            </button>
+
+            <!-- Stats HUD (Streak, XP, Trophäen) -->
+            <div class="flex items-center gap-1.5 sm:gap-3">
+                <!-- Streak -->
+                <div title="Aktuelle Serie richtiger Antworten" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800/60 text-orange-600 dark:text-orange-400 font-bold text-sm">
+                    <i class="fa-solid fa-fire text-orange-500"></i>
+                    <span id="hud-streak">0</span>
+                </div>
+
+                <!-- XP Punkte -->
+                <div title="Gesammelte Erfahrungspunkte" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 font-bold text-sm">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span id="hud-xp">0</span> <span class="hidden md:inline">XP</span>
+                </div>
+
+                <!-- Spickzettel Button -->
+                <button onclick="app.toggleCheatSheet()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 font-semibold text-sm transition-colors">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden sm:inline">Spickzettel</span>
+                </button>
+
+                <!-- Trophäen Button -->
+                <button onclick="app.openBadgesModal()" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300 font-semibold text-sm transition-colors">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span id="hud-badges-count" class="font-bold">0/8</span>
+                </button>
+
+                <!-- Einstellungen / Spielstand & Dark Mode -->
+                <button onclick="app.openSaveModal()" title="Spielstand sichern / laden" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button onclick="app.toggleTheme()" title="Hell-/Dunkelmodus wechseln" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HAUPTBEREICH -->
+    <main id="main-container" class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 flex flex-col">
+        <!-- Inhalte werden dynamisch von JavaScript gerendert -->
+    </main>
+
+    <!-- TOAST BENACHRICHTIGUNG (statt alert) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MODAL: GRAMMATIK-SPICKZETTEL -->
+    <div id="cheatsheet-modal" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-pop-in">
+            <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-game font-bold text-xl text-slate-900 dark:text-white">Grammatik-Spickzettel</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">¡Apúntate! 2 – Unidad 1 & Arbeitsblätter</p>
+                    </div>
+                </div>
+                <button onclick="app.toggleCheatSheet()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Tabs im Spickzettel -->
+            <div class="flex gap-2 px-4 sm:px-6 pt-3 border-b border-slate-200 dark:border-slate-800 overflow-x-auto no-scrollbar">
+                <button onclick="app.switchCheatTab('gerundio')" id="tab-gerundio" class="cheat-tab px-4 py-2 font-semibold text-sm rounded-t-xl border-b-2 border-sky-500 text-sky-600 dark:text-sky-400 whitespace-nowrap">1. Gerundio (estar)</button>
+                <button onclick="app.switchCheatTab('gustar')" id="tab-gustar" class="cheat-tab px-4 py-2 font-semibold text-sm rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 whitespace-nowrap">2. Gustar (nos/os/les)</button>
+                <button onclick="app.switchCheatTab('bueno')" id="tab-bueno" class="cheat-tab px-4 py-2 font-semibold text-sm rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 whitespace-nowrap">3. Buen/Mal & Verben</button>
+                <button onclick="app.switchCheatTab('basics')" id="tab-basics" class="cheat-tab px-4 py-2 font-semibold text-sm rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 whitespace-nowrap">4. Präpositionen & Extras</button>
+            </div>
+
+            <!-- Spickzettel Inhalt -->
+            <div id="cheatsheet-content" class="p-4 sm:p-6 overflow-y-auto space-y-5 text-sm sm:text-base">
+                <!-- Wird per JS befüllt -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ABZEICHEN / TROPHÄENSCHRANK -->
+    <div id="badges-modal" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl animate-pop-in">
+            <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-game font-bold text-xl text-slate-900 dark:text-white">Deine Trophäen & Abzeichen</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Schalte alle 8 Abzeichen frei!</p>
+                    </div>
+                </div>
+                <button onclick="app.closeBadgesModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="badges-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Badges per JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SPIELSTAND SPEICHERN / LADEN -->
+    <div id="save-modal" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full flex flex-col shadow-2xl animate-pop-in">
+            <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-game font-bold text-xl text-slate-900 dark:text-white">Spielstand verwalten</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Automatisch lokal gespeichert • Übertragbar auf Handy/Tablet</p>
+                    </div>
+                </div>
+                <button onclick="app.closeSaveModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4 text-sm">
+                <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-check mt-0.5 text-emerald-500"></i>
+                    <p>Dein Fortschritt (XP, Levels, Abzeichen & Fehlerliste) wird <strong>automatisch</strong> in diesem Browser gespeichert.</p>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-300">Spielstand auf anderes Gerät mitnehmen (Export):</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="app.exportSaveFile()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <i class="fa-solid fa-download"></i> Datei herunterladen
+                        </button>
+                        <button onclick="app.copySaveCode()" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <i class="fa-solid fa-copy"></i> Code kopieren
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <label class="block font-semibold mb-1.5 text-slate-700 dark:text-slate-300">Spielstand laden (Import):</label>
+                    <div class="flex gap-2 mb-2">
+                        <input id="import-code-input" type="text" placeholder="Speicher-Code hier einfügen..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button onclick="app.importSaveCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition-colors">Laden</button>
+                    </div>
+                    <label class="w-full py-2 px-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-600 dark:text-slate-400 font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                        <i class="fa-solid fa-file-import"></i> JSON-Spielstand-Datei auswählen
+                        <input type="file" accept=".json" onchange="app.importSaveFile(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                    <span class="text-xs text-slate-400">Fortschritt komplett zurücksetzen:</span>
+                    <button id="reset-btn" onclick="app.confirmReset()" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 text-xs font-semibold transition-colors">
+                        Zurücksetzen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIK & DATENBANK -->
+    <script>
+        /**
+         * Sound-Engine mit Tone.js (funktioniert komplett offline ohne externe Audiodateien)
+         */
+        const SoundFX = {
+            enabled: true,
+            playCorrect() {
+                if (!this.enabled || typeof Tone === 'undefined') return;
+                try {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -12;
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n");
+                } catch (e) {}
+            },
+            playWrong() {
+                if (!this.enabled || typeof Tone === 'undefined') return;
+                try {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    const synth = new Tone.Synth().toDestination();
+                    synth.volume.value = -12;
+                    synth.triggerAttackRelease("F3", "8n");
+                } catch (e) {}
+            },
+            playLevelUp() {
+                if (!this.enabled || typeof Tone === 'undefined') return;
+                try {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -10;
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.3);
+                } catch (e) {}
+            }
+        };
+
+        /**
+         * GRAMMATIK-SPICKZETTEL INHALTE (¡Apúntate! 2, S. 25 & Arbeitsblätter)
+         */
+        const CHEATSHEET_DATA = {
+            gerundio: `
+                <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4">
+                    <h3 class="font-bold text-amber-800 dark:text-amber-300 text-base mb-1">Wann benutzt man <code>estar + gerundio</code>?</h3>
+                    <p class="text-slate-700 dark:text-slate-300">Um auszudrücken, was jemand <strong>gerade in diesem Moment</strong> tut (wie im Englischen die <em>-ing</em>-Form: <em>I am reading</em>).</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <h4 class="font-bold text-sky-600 dark:text-sky-400 mb-2">Schritt 1: Das Verb <code>estar</code> konjugieren</h4>
+                        <ul class="space-y-1 font-mono text-sm">
+                            <li><span class="text-slate-400">yo</span> <strong>estoy</strong></li>
+                            <li><span class="text-slate-400">tú</span> <strong>estás</strong> <span class="text-xs text-red-500">(Akzent!)</span></li>
+                            <li><span class="text-slate-400">él/ella/Vd.</span> <strong>está</strong> <span class="text-xs text-red-500">(Akzent!)</span></li>
+                            <li><span class="text-slate-400">nosotros/-as</span> <strong>estamos</strong></li>
+                            <li><span class="text-slate-400">vosotros/-as</span> <strong>estáis</strong> <span class="text-xs text-red-500">(Akzent!)</span></li>
+                            <li><span class="text-slate-400">ellos/ellas/Vds.</span> <strong>están</strong> <span class="text-xs text-red-500">(Akzent!)</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <h4 class="font-bold text-emerald-600 dark:text-emerald-400 mb-2">Schritt 2: Das Gerundium bilden</h4>
+                        <div class="space-y-2">
+                            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400">-ar → -ando</span><br>
+                                habl<strong>ar</strong> → habl<strong>ando</strong><br>
+                                pase<strong>ar</strong> → pase<strong>ando</strong>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                                <span class="font-bold text-sky-600 dark:text-sky-400">-er / -ir → -iendo</span><br>
+                                com<strong>er</strong> → com<strong>iendo</strong><br>
+                                escrib<strong>ir</strong> → escrib<strong>iendo</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-2 border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 rounded-2xl p-4">
+                    <h4 class="font-bold text-red-600 dark:text-red-400 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Wichtige Sonderformen (Buch S. 25):</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-medium">
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-red-100 dark:border-red-900/40">leer → <strong>leyendo</strong></div>
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-red-100 dark:border-red-900/40">ir → <strong>yendo</strong></div>
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-red-100 dark:border-red-900/40">traer → <strong>trayendo</strong></div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Auch gut zu wissen: dormir → <strong>durmiendo</strong>, pedir → <strong>pidiendo</strong></p>
+                </div>
+            `,
+            gustar: `
+                <div class="bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/60 rounded-2xl p-4">
+                    <h3 class="font-bold text-violet-800 dark:text-violet-300 text-base mb-1">Wie funktioniert <code>gustar</code>?</h3>
+                    <p class="text-slate-700 dark:text-slate-300">Wörtlich heißt es „etwas gefällt mir/uns/euch/ihnen“. Deshalb richtet sich <strong>gusta / gustan</strong> nach dem, was gefällt!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <h4 class="font-bold text-violet-600 dark:text-violet-400 mb-2">1. Wem gefällt es? (Pronomen)</h4>
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-1 text-slate-400">(a mí)</td><td class="font-bold">me</td><td>mir</td></tr>
+                            <tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-1 text-slate-400">(a ti)</td><td class="font-bold">te</td><td>dir</td></tr>
+                            <tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-1 text-slate-400">(a él/ella/Nora)</td><td class="font-bold">le</td><td>ihm / ihr</td></tr>
+                            <tr class="border-b border-slate-100 dark:border-slate-800 bg-amber-50/60 dark:bg-amber-950/20"><td class="py-1 text-slate-500">(a nosotros/-as)</td><td class="font-bold text-amber-600">nos</td><td>uns</td></tr>
+                            <tr class="border-b border-slate-100 dark:border-slate-800 bg-amber-50/60 dark:bg-amber-950/20"><td class="py-1 text-slate-500">(a vosotros/-as)</td><td class="font-bold text-amber-600">os</td><td>euch</td></tr>
+                            <tr class="bg-amber-50/60 dark:bg-amber-950/20"><td class="py-1 text-slate-500">(a ellos/ellas)</td><td class="font-bold text-amber-600">les</td><td>ihnen</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+                        <h4 class="font-bold text-emerald-600 dark:text-emerald-400">2. <code>gusta</code> oder <code>gustan</code>?</h4>
+                        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+                            <p class="font-bold text-emerald-700 dark:text-emerald-300">gusta + Verb (Infinitiv) ODER Singular</p>
+                            <p class="text-xs mt-1">• Nos <strong>gusta</strong> <u>nadar</u>. (Verb!)<br>• A Nora le <strong>gusta</strong> <u>la música</u>. (Singular)</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800">
+                            <p class="font-bold text-sky-700 dark:text-sky-300">gustan + Substantiv im Plural</p>
+                            <p class="text-xs mt-1">• A Lili le <strong>gustan</strong> <u>los animales</u>. (Plural)<br>• Me <strong>gustan</strong> <u>las golosinas</u>. (Plural)</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            bueno: `
+                <div class="border-2 border-amber-300 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/20 rounded-2xl p-4">
+                    <h3 class="font-bold text-amber-800 dark:text-amber-300 text-base mb-2">Die Adjektive <code>bueno/-a</code> und <code>malo/-a</code></h3>
+                    <p class="mb-2">Vor einem <strong>männlichen Substantiv im Singular</strong> verlieren sie das <strong>-o</strong>!</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <span class="font-bold text-emerald-600">Männlich Singular (vor Nomen):</span><br>
+                            • un <strong>buen</strong> jugador / un <strong>buen</strong> profe<br>
+                            • un <strong>mal</strong> día / un <strong>mal</strong> perdedor<br>
+                            <span class="text-slate-400 text-xs">(Aber nach dem Verb: Pau es malo en Mates.)</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <span class="font-bold text-sky-600">Weiblich & Plural (normal angleichen):</span><br>
+                            • una <strong>buena</strong> idea / <strong>mala</strong> suerte<br>
+                            • <strong>buenos</strong> amigos / <strong>malas</strong> nadadoras
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <h4 class="font-bold text-sky-600 dark:text-sky-400 mb-1"><code>jugar</code> (spielen) – u → ue</h4>
+                        <p class="text-xs text-slate-500 mb-2">Stammwechsel in 1., 2., 3. Sg. und 3. Pl.:</p>
+                        <div class="grid grid-cols-2 gap-1 font-mono text-xs sm:text-sm">
+                            <div>yo <strong>juego</strong></div><div>nosotros <strong>jugamos</strong></div>
+                            <div>tú <strong>juegas</strong></div><div>vosotros <strong>jugáis</strong></div>
+                            <div>él/ella <strong>juega</strong></div><div>ellos <strong>juegan</strong></div>
+                        </div>
+                    </div>
+                    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <h4 class="font-bold text-violet-600 dark:text-violet-400 mb-1"><code>traer</code> (mitbringen) – Sonderform yo</h4>
+                        <p class="text-xs text-slate-500 mb-2">Unregelmäßige 1. Person Singular (<strong>traigo</strong>):</p>
+                        <div class="grid grid-cols-2 gap-1 font-mono text-xs sm:text-sm">
+                            <div>yo <strong>traigo</strong></div><div>nosotros <strong>traemos</strong></div>
+                            <div>tú <strong>traes</strong></div><div>vosotros <strong>traéis</strong></div>
+                            <div>él/ella <strong>trae</strong></div><div>ellos <strong>traen</strong></div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            basics: `
+                <div class="space-y-3">
+                    <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <h4 class="font-bold text-emerald-600 dark:text-emerald-400 mb-1">1. Verkehrsmittel & Orte (Stolperfallen!)</h4>
+                        <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+                            <li>Verkehrsmittel: <strong>ir en</strong> coche / tren / autobús / metro / bici / piragua</li>
+                            <li>Ausnahme zu Fuß: <strong>ir a pie</strong> (nicht <em>en</em>!)</li>
+                            <li>Verschmelzung <code>a + el = al</code>: Voy <strong>al</strong> parque / <strong>al</strong> insti / <strong>al</strong> trabajo.</li>
+                            <li>Einkaufen gehen: <strong>ir de compras</strong> (nicht <em>al</em>!)</li>
+                            <li>Im Internet surfen: <strong>navegar en Internet</strong> (ohne Artikel!)</li>
+                        </ul>
+                    </div>
+                    <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <h4 class="font-bold text-sky-600 dark:text-sky-400 mb-1">2. Persönliches <code>a</code> (bei Personen!)</h4>
+                        <p class="text-xs sm:text-sm">Steht nach Verben wie <em>ver</em> (sehen), <em>buscar</em> (suchen), <em>ayudar</em> (helfen), wenn das Objekt eine <strong>Person oder ein Haustier</strong> ist:<br>
+                        • Adri ve <strong>la tele</strong>. (Sache → kein <em>a</em>)<br>
+                        • Adri ve <strong>a su madre</strong> / pasea <strong>al perro</strong>. (Person/Tier → mit <em>a</em>)</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <h4 class="font-bold text-violet-600 dark:text-violet-400 mb-1">3. <code>mucho/-a/-os/-as</code>, <code>poco/-a/-os/-as</code> & <code>cuál/cuáles</code></h4>
+                        <p class="text-xs sm:text-sm">• <strong>mucha</strong> gente (Sg. f.), <strong>mucho</strong> dinero (Sg. m.), <strong>muchas</strong> casetas (Pl. f.), <strong>pocos</strong> bocadillos (Pl. m.)<br>
+                        • <strong>¿Cuál?</strong> (Welcher/Welche/Welches? – Singular) vs. <strong>¿Cuáles?</strong> (Welche? – Plural)</p>
+                    </div>
+                </div>
+            `
+        };
+
+        /**
+         * ABZEICHEN-DEFINITIONEN
+         */
+        const BADGES = [
+            { id: 'first_step', title: 'Primer Paso', desc: 'Erste Aufgabe erfolgreich gelöst', icon: 'fa-shoe-prints', color: 'from-emerald-400 to-teal-600' },
+            { id: 'streak_5', title: 'Racha de Fuego', desc: '5 richtige Antworten in Folge geschafft', icon: 'fa-fire', color: 'from-orange-400 to-red-600' },
+            { id: 'lvl_2', title: 'Experto en Preposiciones', desc: 'Level 2 (Unterwegs & Verkehrsmittel) gemeistert', icon: 'fa-train-subway', color: 'from-sky-400 to-blue-600' },
+            { id: 'lvl_3', title: 'Maestro del Gerundio', desc: 'Level 3 (estar + gerundio) gemeistert', icon: 'fa-bolt', color: 'from-amber-400 to-orange-500' },
+            { id: 'lvl_4', title: 'Rey de Gustar', desc: 'Level 4 (gustar mit nos/os/les) gemeistert', icon: 'fa-heart', color: 'from-pink-400 to-rose-600' },
+            { id: 'lvl_5', title: 'Buen Jugador', desc: 'Level 5 (buen/mal, jugar & traer) gemeistert', icon: 'fa-futbol', color: 'from-lime-400 to-green-600' },
+            { id: 'error_hunter', title: 'Cazador de Errores', desc: 'Eine Fehler-Wiederholungsrunde abgeschlossen', icon: 'fa-crosshairs', color: 'from-purple-400 to-indigo-600' },
+            { id: 'champion', title: '¡Campeón de la Unidad 1!', desc: 'Boss-Level (Probeklassenarbeit) mit ≥ 85% bestanden', icon: 'fa-crown', color: 'from-yellow-400 via-amber-500 to-red-500' }
+        ];
+
+        /**
+         * UMFASSENDE AUFGABEN-DATENBANK (¡Apúntate! 2 Unidad 1 + Arbeitsblätter)
+         * Fragetypen:
+         * - 'mc': Multiple Choice (4 Optionen)
+         * - 'input': Freitext-Eingabe (Tastatur-freundlich mit Sonderzeichen-Buttons & Toleranz)
+         * - 'builder': Satzbau-Bausteine (Touch- & Klick-optimiert)
+         */
+        const LEVELS = [
+            {
+                id: 1,
+                title: 'Freizeit & Aktivitäten',
+                subtitle: 'Vocabulario Basis (S. 14–15, 160–161)',
+                icon: 'fa-umbrella-beach',
+                color: 'from-emerald-500 to-teal-600',
+                badgeReward: null,
+                introCard: {
+                    title: 'Tipps für Level 1: Freizeit-Vokabeln',
+                    text: 'Achte bei diesen Ausdrücken besonders auf die kleinen Wörter (Präpositionen), die oft in Tests abgefragt werden:',
+                    bullets: [
+                        '<strong>ir de compras</strong> = einkaufen / shoppen gehen (NICHT <em>ir al compras</em>!)',
+                        '<strong>navegar en Internet</strong> = im Internet surfen (ohne Artikel <em>el</em>!)',
+                        '<strong>sacar fotos</strong> = Fotos machen',
+                        '<strong>pasear al perro</strong> = mit dem Hund rausgehen (<em>a + el = al</em>)',
+                        '<strong>disfrutar del verano</strong> = den Sommer genießen (<em>de + el = del</em>)'
+                    ]
+                },
+                questions: [
+                    { id: '1_1', type: 'mc', prompt: 'Was bedeutet „pasear al perro“?', options: ['mit dem Hund rausgehen', 'den Hund füttern', 'auf einem Pferd reiten', 'einen Ausflug machen'], answer: 'mit dem Hund rausgehen', explanation: 'pasear al perro = mit dem Hund rausgehen (a + el = al).' },
+                    { id: '1_2', type: 'input', prompt: 'Übersetze ins Spanische: „Fotos machen“', answer: 'sacar fotos', altAnswers: ['hacer fotos'], explanation: 'Im Buch (S. 160) heißt es: sacar fotos.' },
+                    { id: '1_3', type: 'mc', prompt: 'Wie heißt „shoppen / einkaufen gehen“ richtig?', options: ['ir de compras', 'ir al compras', 'hacer compras', 'ir en compras'], answer: 'ir de compras', explanation: 'Merke: ir de compras (immer mit „de“!).' },
+                    { id: '1_4', type: 'input', prompt: 'Übersetze: „im Internet surfen“', answer: 'navegar en Internet', altAnswers: ['navegar en internet'], explanation: 'navegar en Internet – ohne Artikel vor Internet!' },
+                    { id: '1_5', type: 'mc', prompt: 'Was heißt „hacer senderismo“?', options: ['wandern', 'klettern', 'zelten', 'skaten'], answer: 'wandern', explanation: 'hacer senderismo = wandern (escalar = klettern, hacer camping = zelten).' },
+                    { id: '1_6', type: 'input', prompt: 'Übersetze: „Fußball spielen“', answer: 'jugar al fútbol', altAnswers: ['jugar al futbol'], explanation: 'jugar al fútbol (a + el = al).' },
+                    { id: '1_7', type: 'builder', prompt: 'Baue den Satz: „Die Clique genießt den Sommer.“', words: ['La', 'pandilla', 'disfruta', 'del', 'verano.'], answer: 'La pandilla disfruta del verano.', explanation: 'disfrutar de algo → de + el verano = del verano.' },
+                    { id: '1_8', type: 'mc', prompt: 'Was bedeutet „hacer manualidades“?', options: ['basteln', 'zeichnen', 'ein Puzzle machen', 'Kekse backen'], answer: 'basteln', explanation: 'hacer manualidades = basteln (dibujar = zeichnen, hacer galletas = Kekse backen).' },
+                    { id: '1_9', type: 'input', prompt: 'Übersetze: „gleichzeitig“ (Vokabeltest-Klassiker!)', answer: 'al mismo tiempo', explanation: 'al mismo tiempo = gleichzeitig (wörtlich: zur gleichen Zeit).' },
+                    { id: '1_10', type: 'mc', prompt: 'Was heißt „Klettern ist mein Lieblingssport“?', options: ['Escalar es mi deporte favorito.', 'Nadar es mi deporte favorito.', 'Patinar es mi deporte favorito.', 'Esquiar es mi deporte favorito.'], answer: 'Escalar es mi deporte favorito.', explanation: 'escalar = klettern, el deporte favorito = der Lieblingssport.' },
+                    { id: '1_11', type: 'input', prompt: 'Übersetze: „sich sonnen“', answer: 'tomar el sol', explanation: 'tomar el sol = sich sonnen (el sol = die Sonne).' },
+                    { id: '1_12', type: 'mc', prompt: 'Was bedeutet „hacer un rompecabezas“ (Palabrateca S. 161)?', options: ['ein Puzzle machen', 'Videospiele spielen', 'in einen Freizeitpark gehen', 'Mountainbike fahren'], answer: 'ein Puzzle machen', explanation: 'el rompecabezas = das Puzzle (wörtlich: Kopfzerbrecher).' }
+                ]
+            },
+            {
+                id: 2,
+                title: 'Unterwegs & Verkehrsmittel',
+                subtitle: 'Präpositionen-Profi (en vs. a / al)',
+                icon: 'fa-train',
+                color: 'from-sky-500 to-blue-600',
+                badgeReward: 'lvl_2',
+                introCard: {
+                    title: 'Präpositionen bei Verkehrsmitteln & Orten',
+                    text: 'Mit welchem Wort fährt man womit und wohin?',
+                    bullets: [
+                        'Fast alle Verkehrsmittel stehen mit <strong>en</strong>: ir <strong>en</strong> coche, <strong>en</strong> tren, <strong>en</strong> autobús, <strong>en</strong> metro, <strong>en</strong> bici, <strong>en</strong> piragua.',
+                        'Einzige Ausnahme: <strong>ir a pie</strong> (zu Fuß gehen).',
+                        'Richtung / Ziel steht mit <strong>a</strong>. Achtung: <code>a + el = al</code> (Voy <strong>al</strong> insti / <strong>al</strong> trabajo / <strong>al</strong> parque), aber <strong>a la</strong> piscina!'
+                    ]
+                },
+                questions: [
+                    { id: '2_1', type: 'mc', prompt: 'Ergänze: „Voy ___ pie al insti.“ (Ich gehe zu Fuß zur Schule.)', options: ['a', 'en', 'al', 'de'], answer: 'a', explanation: 'Bei „zu Fuß“ heißt es immer: ir a pie!' },
+                    { id: '2_2', type: 'mc', prompt: 'Ergänze: „Mi papá va ___ coche ___ trabajo.“', options: ['en / al', 'a / en', 'en / a el', 'de / al'], answer: 'en / al', explanation: 'Verkehrsmittel = en coche; Richtung a + el trabajo = al trabajo.' },
+                    { id: '2_3', type: 'input', prompt: 'Übersetze: „Kanufahren“ (wörtlich: im Kanu fahren)', answer: 'ir en piragua', explanation: 'ir en piragua = Kanufahren (la piragua = das Kanu).' },
+                    { id: '2_4', type: 'mc', prompt: 'Welche Form ist richtig? „Vamos ___ piscina los martes.“', options: ['a la', 'al', 'en la', 'de la'], answer: 'a la', explanation: 'la piscina ist weiblich → a la piscina.' },
+                    { id: '2_5', type: 'builder', prompt: 'Baue den Satz: „Mein Vater fährt mit dem Auto zur Arbeit.“', words: ['Mi', 'padre', 'va', 'en', 'coche', 'al', 'trabajo.'], answer: 'Mi padre va en coche al trabajo.', explanation: 'ir en coche (mit dem Auto fahren) + al trabajo (zur Arbeit).' },
+                    { id: '2_6', type: 'mc', prompt: 'Ergänze: „Lili quiere montar ___ caballo.“', options: ['a', 'en', 'de', 'por'], answer: 'a', explanation: 'Reiten heißt auf Spanisch: montar a caballo.' },
+                    { id: '2_7', type: 'input', prompt: 'Übersetze: „mit dem Zug fahren“', answer: 'ir en tren', explanation: 'ir en tren = mit dem Zug fahren.' },
+                    { id: '2_8', type: 'mc', prompt: 'Ergänze: „Vamos en bici ___ el parque.“ (durch den Park)', options: ['por', 'a', 'en', 'de'], answer: 'por', explanation: 'por algo = durch etwas (Vamos en bici por el parque, S. 161).' },
+                    { id: '2_9', type: 'input', prompt: 'Übersetze: „Machen wir am Samstag einen Ausflug?“', answer: '¿Hacemos una excursión el sábado?', altAnswers: ['Hacemos una excursion el sabado', '¿Hacemos una excursion el sabado?'], explanation: 'hacer una excursión = einen Ausflug machen; el sábado = am Samstag.' },
+                    { id: '2_10', type: 'mc', prompt: 'Was bedeutet „ir al centro comercial“?', options: ['ins Einkaufszentrum gehen', 'ins Schwimmbad gehen', 'zum Freund nach Hause gehen', 'an den Strand gehen'], answer: 'ins Einkaufszentrum gehen', explanation: 'el centro comercial = das Einkaufszentrum (a + el = al).' }
+                ]
+            },
+            {
+                id: 3,
+                title: 'Gerundio-Checkpoint',
+                subtitle: 'estar + gerundio (Was machst du gerade?)',
+                icon: 'fa-bolt',
+                color: 'from-amber-500 to-orange-600',
+                badgeReward: 'lvl_3',
+                introCard: {
+                    title: 'So funktioniert estar + gerundio (Buch S. 25)',
+                    text: 'Du brauchst zwei Teile: die richtige Form von <strong>estar</strong> + das <strong>Gerundium</strong>.',
+                    bullets: [
+                        '<strong>estar:</strong> estoy, estás, está, estamos, estáis, están',
+                        '<strong>-ar → -ando</strong> (hablar → hablando, pasear → paseando, charlar → charlando)',
+                        '<strong>-er / -ir → -iendo</strong> (comer → comiendo, escribir → escribiendo, hacer → haciendo)',
+                        '<strong>Sonderformen:</strong> leer → <strong>leyendo</strong>, ir → <strong>yendo</strong>, traer → <strong>trayendo</strong>'
+                    ]
+                },
+                questions: [
+                    { id: '3_1', type: 'mc', prompt: '„¿Qué ___ haciendo, chicos?“ (Was macht ihr gerade?)', options: ['estáis', 'están', 'estamos', 'estás'], answer: 'estáis', explanation: 'chicos = ihr (vosotros) → estáis (mit Akzent auf dem á!).' },
+                    { id: '3_2', type: 'input', prompt: 'Setze die Gerundio-Form ein: „Ahora estoy _______ (pasear) a Chispa.“', answer: 'paseando', explanation: 'pasear endet auf -ar → paseando.' },
+                    { id: '3_3', type: 'input', prompt: 'Achtung Sonderform! „Pau está _______ (leer) un libro.“', answer: 'leyendo', explanation: 'Sonderform von leer: leyendo (mit y!).' },
+                    { id: '3_4', type: 'mc', prompt: 'Wie lautet das Gerundium von „traer“ (mitbringen)?', options: ['trayendo', 'traiendo', 'traendo', 'traigando'], answer: 'trayendo', explanation: 'Sonderform von traer (S. 25): trayendo!' },
+                    { id: '3_5', type: 'builder', prompt: 'Baue den Satz: „Wir essen gerade ein Eis.“', words: ['Estamos', 'comiendo', 'un', 'helado.'], answer: 'Estamos comiendo un helado.', explanation: 'nosotros estamos + comer → comiendo.' },
+                    { id: '3_6', type: 'input', prompt: 'Ergänze beide Wörter: „Nora _______ _______ (charlar) con su madre.“', answer: 'está charlando', altAnswers: ['esta charlando'], explanation: 'Nora (ella) → está + charlar → charlando (aus Klassenarbeit A!).' },
+                    { id: '3_7', type: 'mc', prompt: '„Lili, Álex, Nora e Ismael ___ haciendo deporte.“', options: ['están', 'está', 'estáis', 'estamos'], answer: 'están', explanation: 'Vier Personen = ellos → están (mit Akzent!).' },
+                    { id: '3_8', type: 'input', prompt: 'Sonderform von ir: „¿Adónde estás _______ (ir) ahora?“', answer: 'yendo', explanation: 'Das Gerundium von ir lautet: yendo!' },
+                    { id: '3_9', type: 'input', prompt: 'Ergänze das Gerundium: „Mis amigos están _______ (escribir) mensajes.“', answer: 'escribiendo', explanation: 'escribir endet auf -ir → escribiendo.' },
+                    { id: '3_10', type: 'mc', prompt: 'Was bedeutet „Estoy haciendo plogging en la playa“?', options: ['Ich mache gerade Plogging am Strand.', 'Ich habe gestern Plogging am Strand gemacht.', 'Ich möchte Plogging am Strand machen.', 'Mir gefällt Plogging am Strand.'], answer: 'Ich mache gerade Plogging am Strand.', explanation: 'estar + gerundio drückt aus, was gerade im Moment passiert.' },
+                    { id: '3_11', type: 'input', prompt: 'Sonderform (Vokalwechsel): „El perro está _______ (dormir) debajo del árbol.“', answer: 'durmiendo', explanation: 'Bei dormir wechselt das o zu u: durmiendo.' },
+                    { id: '3_12', type: 'builder', prompt: 'Baue die Frage: „Schreibst du gerade eine Nachricht?“', words: ['¿Estás', 'escribiendo', 'un', 'mensaje?'], answer: '¿Estás escribiendo un mensaje?', explanation: 'tú estás + escribiendo.' }
+                ]
+            },
+            {
+                id: 4,
+                title: 'Vorlieben & Gefallen',
+                subtitle: 'gustar mit me, te, le, nos, os, les',
+                icon: 'fa-heart',
+                color: 'from-pink-500 to-rose-600',
+                badgeReward: 'lvl_4',
+                introCard: {
+                    title: 'gustar richtig anwenden (Buch S. 25 & AB)',
+                    text: 'Schau immer auf <strong>zwei</strong> Dinge: 1. Wem gefällt es? 2. Steht dahinter Singular/Verb oder Plural?',
+                    bullets: [
+                        '<strong>Wem?</strong> me (mir), te (dir), le (ihm/ihr), <strong>nos</strong> (uns), <strong>os</strong> (euch), <strong>les</strong> (ihnen)',
+                        '<strong>gusta</strong> → bei einem <strong>Verb</strong> (<em>Nos gusta nadar</em>) oder <strong>Singular</strong> (<em>Le gusta la música</em>)',
+                        '<strong>gustan</strong> → bei <strong>Plural</strong> (<em>Les gustan los animales / las cartas</em>)'
+                    ]
+                },
+                questions: [
+                    { id: '4_1', type: 'mc', prompt: '„A nosotros ___ gusta ir en bici.“', options: ['nos', 'os', 'les', 'me'], answer: 'nos', explanation: 'a nosotros = uns → nos!' },
+                    { id: '4_2', type: 'mc', prompt: '„¿Qué ___ gusta hacer los fines de semana, chicos?“', options: ['os', 'nos', 'les', 'te'], answer: 'os', explanation: 'chicos = vosotros (euch) → os!' },
+                    { id: '4_3', type: 'mc', prompt: '„A Lili le ___ los animales, sobre todo los perros.“', options: ['gustan', 'gusta', 'gustar', 'gustamos'], answer: 'gustan', explanation: '„los animales“ steht im Plural → gustan!' },
+                    { id: '4_4', type: 'mc', prompt: '„A las tres chicas ___ gusta mucho el parque de Madrid Río.“', options: ['les', 'le', 'os', 'nos'], answer: 'les', explanation: 'las tres chicas = Plural (ihnen) → les! Und „el parque“ ist Singular → gusta.' },
+                    { id: '4_5', type: 'input', prompt: 'Ergänze gusta oder gustan: „A Ismael no le _______ las cartas.“', answer: 'gustan', explanation: 'las cartas (die Karten) ist Plural → gustan!' },
+                    { id: '4_6', type: 'input', prompt: 'Ergänze das Pronomen: „A ellas no _______ gusta hacer deporte.“', answer: 'les', explanation: 'a ellas = ihnen → les.' },
+                    { id: '4_7', type: 'builder', prompt: 'Baue den Satz: „Uns gefällt es zu schwimmen.“', words: ['A', 'nosotros', 'nos', 'gusta', 'nadar.'], answer: 'A nosotros nos gusta nadar.', explanation: 'Betonung: A nosotros + Pronomen nos + gusta (weil Infinitiv nadar).' },
+                    { id: '4_8', type: 'mc', prompt: 'Dialog-Check (AB S. 49): Ana sagt: „No me gusta el teatro.“ Tarek stimmt zu: „___“', options: ['A mí tampoco.', 'A mí también.', 'Yo también.', 'Me gusta.'], answer: 'A mí tampoco.', explanation: 'Bei Verneinung („mir auch nicht“) sagt man: A mí tampoco!' },
+                    { id: '4_9', type: 'mc', prompt: 'Dialog-Check: Ana sagt: „Me gustan los animales.“ Tarek stimmt zu: „___“', options: ['A mí también.', 'A mí tampoco.', 'A mí no.', 'No me gustan.'], answer: 'A mí también.', explanation: 'Bei Zustimmung zu einem positiven Satz sagt man: A mí también!' },
+                    { id: '4_10', type: 'input', prompt: 'Ergänze gusta oder gustan: „Y a vosotros, ¿os _______ las vacaciones de verano?“', answer: 'gustan', explanation: 'las vacaciones steht im Plural → gustan (aus AB S. 7)!' }
+                ]
+            },
+            {
+                id: 5,
+                title: 'Stärken, Schwächen & Verben',
+                subtitle: 'buen/bueno, mal/malo, jugar & traer',
+                icon: 'fa-futbol',
+                color: 'from-lime-500 to-green-600',
+                badgeReward: 'lvl_5',
+                introCard: {
+                    title: 'Verkürzung & unregelmäßige Verben (S. 25 & AB S. 8–9)',
+                    text: 'Diese Regeln wurden auf deinen Arbeitsblättern (Ismaels & Lilis Texte) ganz genau geprüft:',
+                    bullets: [
+                        'Vor einem <strong>männlichen Substantiv im Singular</strong> wird <code>bueno → buen</code> und <code>malo → mal</code>! (<em>un buen profe, un mal día, un buen jugador</em>)',
+                        'Weiblich & Plural bleiben normal: <em>una buena idea, mala suerte, buenos amigos, malas nadadoras</em>.',
+                        '<strong>jugar (u → ue):</strong> juego, juegas, juega, <strong>jugamos, jugáis</strong>, juegan.',
+                        '<strong>traer (yo-Form!):</strong> <strong>traigo</strong>, traes, trae, traemos, traéis, traen.'
+                    ]
+                },
+                questions: [
+                    { id: '5_1', type: 'mc', prompt: 'Ismaels Text (AB S. 9): „Hoy es un ___ día para mí.“', options: ['mal', 'malo', 'mala', 'malos'], answer: 'mal', explanation: '„día“ ist männlich Singular → malo verkürzt sich zu mal!' },
+                    { id: '5_2', type: 'mc', prompt: '„Pablo es un ___ profe, explica todo muy bien.“', options: ['buen', 'bueno', 'buena', 'buenos'], answer: 'buen', explanation: '„profe“ (männlich Singular) → bueno verkürzt sich zu buen!' },
+                    { id: '5_3', type: 'input', prompt: 'Ergänze buen/bueno/buena/buenos: „Somos _______ amigos.“', answer: 'buenos', explanation: 'amigos ist männlich Plural → buenos.' },
+                    { id: '5_4', type: 'input', prompt: 'Ergänze mal/malo/mala: „¡Qué _______ suerte tengo hoy!“', answer: 'mala', explanation: 'la suerte (das Glück) ist weiblich → mala suerte.' },
+                    { id: '5_5', type: 'mc', prompt: '„Álex es ___ deportista, pero Ismael es ___ jugador.“', options: ['buena / mal', 'buen / malo', 'buena / malo', 'buen / mal'], answer: 'buena / mal', explanation: 'Álex ist weiblich (buena deportista), jugador ist männlich Singular (mal jugador)!' },
+                    { id: '5_6', type: 'input', prompt: 'Konjugiere jugar: „Nosotros siempre _______ (jugar) al fútbol.“', answer: 'jugamos', explanation: 'Bei nosotros gibt es KEINEN Stammwechsel: jugamos!' },
+                    { id: '5_7', type: 'input', prompt: 'Konjugiere traer (1. Sg.): „Yo _______ (traer) golosinas en mi mochila.“', answer: 'traigo', explanation: 'Unregelmäßige 1. Person Singular von traer: traigo!' },
+                    { id: '5_8', type: 'mc', prompt: 'Lilis Text (AB S. 8): „Pau siempre ___ la pelota e Ismael y Álex a veces ___ bocadillos.“', options: ['trae / traen', 'traes / traen', 'traigo / traemos', 'trae / traemos'], answer: 'trae / traen', explanation: 'Pau (él) = trae; Ismael y Álex (ellos) = traen.' },
+                    { id: '5_9', type: 'input', prompt: 'Konjugiere jugar: „Por las tardes yo _______ (jugar) al fútbol con Pau.“', answer: 'juego', explanation: '1. Person Singular von jugar (u → ue): juego.' },
+                    { id: '5_10', type: 'builder', prompt: 'Baue den Satz: „Nora und ich spielen Karten.“', words: ['Nora', 'y', 'yo', 'jugamos', 'a', 'las', 'cartas.'], answer: 'Nora y yo jugamos a las cartas.', explanation: 'Nora y yo = nosotros → jugamos a las cartas.' }
+                ]
+            },
+            {
+                id: 6,
+                title: 'Texto A, Texto B & Kleidung',
+                subtitle: 'Wortschatz & Módulo 1 (S. 161–164)',
+                icon: 'fa-shirt',
+                color: 'from-violet-500 to-purple-600',
+                badgeReward: null,
+                introCard: {
+                    title: 'Wichtige Vokabeln aus Texto A, B & Módulo 1',
+                    text: 'Hier trainierst du die wichtigsten Wörter aus den Lesetexten und dem Kleidungsteil (Módulo 1):',
+                    bullets: [
+                        '<strong>por cierto</strong> = übrigens | <strong>por suerte</strong> = zum Glück',
+                        '<strong>recoger algo</strong> = etw. aufheben/aufräumen | <strong>proteger el medio ambiente</strong> = die Umwelt schützen',
+                        '<strong>ponerse (me pongo, te pones)</strong> = anziehen | <strong>llevar</strong> = tragen / anhaben',
+                        'Farben <strong>rosa</strong> und <strong>naranja</strong> sind unveränderlich (<em>inv.</em>): <em>la camisa rosa, los zapatos naranja</em>!'
+                    ]
+                },
+                questions: [
+                    { id: '6_1', type: 'mc', prompt: 'Was bedeutet „por cierto“?', options: ['übrigens', 'zum Glück', 'gleichzeitig', 'deshalb'], answer: 'übrigens', explanation: 'por cierto = übrigens (por suerte = zum Glück).' },
+                    { id: '6_2', type: 'input', prompt: 'Übersetze: „die Umwelt schützen“', answer: 'proteger el medio ambiente', explanation: 'proteger el medio ambiente = die Umwelt schützen (S. 162).' },
+                    { id: '6_3', type: 'mc', prompt: 'Was heißt „recoger la basura“?', options: ['den Müll aufheben / aufsammeln', 'den Müll wegwerfen', 'die Küche putzen', 'die Rucksäcke lassen'], answer: 'den Müll aufheben / aufsammeln', explanation: 'recoger algo = etw. aufheben, aufräumen; la basura = der Müll.' },
+                    { id: '6_4', type: 'input', prompt: 'Übersetze: „den Bus verpassen“ (Infinitiv)', answer: 'perder el autobús', altAnswers: ['perder el bus', 'perder el autobus'], explanation: 'perder algo (e → ie) = etw. verlieren / verpassen.' },
+                    { id: '6_5', type: 'mc', prompt: 'Welche Form ist richtig? „La camisa ___ es mi favorita.“', options: ['rosa', 'rosas', 'roso', 'rosada'], answer: 'rosa', explanation: 'rosa ist unveränderlich (inv.)!' },
+                    { id: '6_6', type: 'input', prompt: 'Übersetze: „Was ziehst du heute an?“ (S. 163)', answer: '¿Qué te pones hoy?', altAnswers: ['Que te pones hoy'], explanation: 'ponerse = anziehen → te pones = du ziehst an.' },
+                    { id: '6_7', type: 'mc', prompt: 'Was sind „los vaqueros“ und „las zapatillas de deporte“?', options: ['die Jeans und die Turnschuhe', 'die Jacke und die Stiefel', 'der Pullover und das Hemd', 'die Hose und der Mantel'], answer: 'die Jeans und die Turnschuhe', explanation: 'los vaqueros = die Jeans, las zapatillas de deporte = die Turnschuhe.' },
+                    { id: '6_8', type: 'input', prompt: 'Übersetze: „Es regnet.“ (llover: o → ue)', answer: 'Llueve.', altAnswers: ['Llueve'], explanation: 'llover (o → ue) → Llueve = Es regnet.' },
+                    { id: '6_9', type: 'mc', prompt: 'Was bedeutet „estar lejos“ (Gegenteil: cerca)?', options: ['weit (weg) sein', 'ankommen', 'gewinnen', 'erzählen'], answer: 'weit (weg) sein', explanation: 'estar lejos = weit weg sein (≠ cerca = nah).' },
+                    { id: '6_10', type: 'input', prompt: 'Übersetze: „Witze erzählen“ (contar: o → ue)', answer: 'contar chistes', explanation: 'contar chistes = Witze erzählen (S. 163).' }
+                ]
+            },
+            {
+                id: 7,
+                title: 'Grundlagen-Booster',
+                subtitle: 'Wiederholung aus euren Arbeitsblättern (Band 1/5)',
+                icon: 'fa-layer-group',
+                color: 'from-cyan-500 to-teal-600',
+                badgeReward: null,
+                introCard: {
+                    title: 'Wichtige Wiederholung aus den Arbeitsblättern',
+                    text: 'In euren Übungsklassenarbeiten kommen diese 4 Themen aus dem letzten Schuljahr wieder vor:',
+                    bullets: [
+                        '<strong>mucho/-a/-os/-as</strong> (viel/viele) & <strong>poco/-a/-os/-as</strong> (wenig/wenige) passen sich dem Nomen an!',
+                        '<strong>¿Cuál?</strong> (Singular) vs. <strong>¿Cuáles?</strong> (Plural) = Welche/r/s?',
+                        '<strong>Persönliches „a“:</strong> Nach <em>ver / mirar</em> steht <strong>a</strong> vor Personen (<em>ve a su madre</em>), aber NICHT vor Dingen (<em>ve la tele</em>).',
+                        '<strong>poder (o → ue):</strong> puedo, puedes, puede, podemos, podéis, pueden.'
+                    ]
+                },
+                questions: [
+                    { id: '7_1', type: 'mc', prompt: 'AB S. 51: „En la fiesta hay ___ (+) gente y ___ (-) dinero.“', options: ['mucha / poco', 'mucho / poca', 'muchas / pocos', 'mucha / poca'], answer: 'mucha / poco', explanation: 'la gente ist weiblich Singular (mucha gente); el dinero ist männlich Singular (poco dinero).' },
+                    { id: '7_2', type: 'mc', prompt: 'AB S. 51: „Solo hay ___ (-) bocadillos y ___ (-) rosquillas.“', options: ['pocos / pocas', 'poco / poca', 'pocas / pocos', 'muchos / muchas'], answer: 'pocos / pocas', explanation: 'los bocadillos (m. Pl. → pocos), las rosquillas (f. Pl. → pocas).' },
+                    { id: '7_3', type: 'mc', prompt: 'AB S. 50: „Mira, aquí hay dos bufandas. ¿___ de las dos prefieres?“', options: ['Cuál', 'Cuáles', 'Qué', 'Quién'], answer: 'Cuál', explanation: 'Es wird nach EINEM der beiden Schals gefragt (Singular) → ¿Cuál?' },
+                    { id: '7_4', type: 'mc', prompt: 'AB S. 50: „Estos pendientes son muy bonitos, ¿___ te gustan más?“', options: ['cuáles', 'cuál', 'quiénes', 'dónde'], answer: 'cuáles', explanation: 'estos pendientes steht im Plural → ¿cuáles?' },
+                    { id: '7_5', type: 'mc', prompt: 'AB S. 54 (Persönliches a): „Adri ve ___ su madre en el salón y ve ___ la tele.“', options: ['a / – (nichts)', '– (nichts) / a', 'a / a', 'al / a la'], answer: 'a / – (nichts)', explanation: 'su madre ist eine Person (→ ve a su madre); la tele ist eine Sache (→ ve la tele, ohne a!).' },
+                    { id: '7_6', type: 'input', prompt: 'Konjugiere poder (o → ue): „Pau no _______ (poder) ir a la fiesta.“', answer: 'puede', explanation: 'Pau (él) → puede (o → ue).' },
+                    { id: '7_7', type: 'input', prompt: 'Konjugiere poder: „Al final, nosotros no _______ (poder) quedar.“', answer: 'podemos', explanation: 'Bei nosotros kein Stammwechsel: podemos!' },
+                    { id: '7_8', type: 'mc', prompt: 'W-Fragen (S. 20): Wie heißt „Warum?“ auf Spanisch (mit Akzent!)?', options: ['¿Por qué?', '¿Porque?', '¿Qué?', '¿Cuándo?'], answer: '¿Por qué?', explanation: '¿Por qué? = Warum? (getrennt + Akzent). Porque = weil (zusammen, ohne Akzent).' },
+                    { id: '7_9', type: 'mc', prompt: 'AB S. 54: „El domingo Nora y yo vamos ___ parque y después ___ heladería.“', options: ['al / a la', 'a la / al', 'en el / en la', 'al / al'], answer: 'al / a la', explanation: 'el parque (m.) → al parque; la heladería (f.) → a la heladería.' },
+                    { id: '7_10', type: 'input', prompt: 'Ergänze mucho/mucha/muchos/muchas: „Los chicos tienen _______ hambre.“ (la hambre = f.)', answer: 'mucha', explanation: 'hambre ist weiblich Singular → mucha hambre (AB S. 51).' }
+                ]
+            },
+            {
+                id: 8,
+                title: 'BOSS-LEVEL: Probeklassenarbeit',
+                subtitle: 'Der große Abschlusstest (20 gemischte Aufgaben)',
+                icon: 'fa-crown',
+                color: 'from-amber-500 via-orange-500 to-red-600',
+                badgeReward: 'champion',
+                isBoss: true,
+                introCard: {
+                    title: '¡El Examen Final! – Probeklassenarbeit Unidad 1',
+                    text: 'Hier kommt der bunte Mix aus allen Themen der Unidad 1 und den Arbeitsblättern. Ab <strong>85 %</strong> holst du dir die goldene Krone!',
+                    bullets: [
+                        '20 Aufgaben aus Vokabeln, Gerundio, gustar, buen/mal, Verben & Wiederholung.',
+                        'Denk an Akzente (<em>estás, está, están, fútbol, sábado</em>) und Stolperfallen (<em>ir de compras, navegaren Internet, buen profe</em>).'
+                    ]
+                },
+                questions: [
+                    { id: '8_1', type: 'input', prompt: '1/20 Vokabel: Übersetze „shoppen / einkaufen gehen“', answer: 'ir de compras', explanation: 'ir de compras (mit de!).' },
+                    { id: '8_2', type: 'input', prompt: '2/20 Gerundio: „¿Qué _______ _______ (hacer, tú) ahora?“', answer: 'estás haciendo', altAnswers: ['estas haciendo'], explanation: 'tú estás + hacer → haciendo.' },
+                    { id: '8_3', type: 'mc', prompt: '3/20 Gerundio Sonderform: „Lili está ___ un libro en el parque.“', options: ['leyendo', 'leiendo', 'leendo', 'leyando'], answer: 'leyendo', explanation: 'leer → leyendo.' },
+                    { id: '8_4', type: 'mc', prompt: '4/20 gustar: „A nosotros ___ gusta jugar a las cartas.“', options: ['nos', 'os', 'les', 'me'], answer: 'nos', explanation: 'a nosotros → nos.' },
+                    { id: '8_5', type: 'input', prompt: '5/20 gustar: „A mis amigos les _______ (gustar) las golosinas.“', answer: 'gustan', explanation: 'las golosinas (Plural) → gustan.' },
+                    { id: '8_6', type: 'mc', prompt: '6/20 Adjektiv: „Ismael es un ___ jugador, pero ___ perdedor.“', options: ['mal / buen', 'malo / bueno', 'mala / buena', 'mal / bueno'], answer: 'mal / buen', explanation: 'Vor männlichem Substantiv im Singular: mal jugador, buen perdedor.' },
+                    { id: '8_7', type: 'input', prompt: '7/20 Verb traer: „Yo _______ (traer) bocadillos de tortilla.“', answer: 'traigo', explanation: '1. Sg. von traer: traigo.' },
+                    { id: '8_8', type: 'input', prompt: '8/20 Verb jugar: „Los chicos _______ (jugar) al fútbol los sábados.“', answer: 'juegan', explanation: 'ellos juegan (u → ue).' },
+                    { id: '8_9', type: 'input', prompt: '9/20 Vokabel-Satz: „Ich gehe zu Fuß zur Schule.“', answer: 'Voy a pie al insti.', altAnswers: ['Voy a pie al insti', 'Voy a pie a la escuela.', 'Voy a pie a la escuela'], explanation: 'Voy a pie al insti.' },
+                    { id: '8_10', type: 'mc', prompt: '10/20 Präposition: „Mi madre va ___ metro al trabajo.“', options: ['en', 'a', 'al', 'de'], answer: 'en', explanation: 'Verkehrsmittel: ir en metro.' },
+                    { id: '8_11', type: 'input', prompt: '11/20 Gerundio Sonderform: „¿Qué estáis _______ (traer) en la mochila?“', answer: 'trayendo', explanation: 'traer → trayendo.' },
+                    { id: '8_12', type: 'mc', prompt: '12/20 Persönliches a: „Nora busca ___ Pau en la plaza.“', options: ['a', 'al', '– (nichts)', 'en'], answer: 'a', explanation: 'Pau ist eine Person → buscar a Pau.' },
+                    { id: '8_13', type: 'input', prompt: '13/20 Vokabel: „mit dem Hund rausgehen“', answer: 'pasear al perro', explanation: 'pasear al perro.' },
+                    { id: '8_14', type: 'mc', prompt: '14/20 Fragewort: „Aquí hay dos camisetas. ¿___ prefieres?“', options: ['Cuál', 'Cuáles', 'Quién', 'Cómo'], answer: 'Cuál', explanation: 'Singular (eine von beiden) → ¿Cuál?' },
+                    { id: '8_15', type: 'input', prompt: '15/20 Mengenangabe: „En la fiesta hay _______ (viel) gente.“', answer: 'mucha', explanation: 'la gente (f. Sg.) → mucha gente.' },
+                    { id: '8_16', type: 'builder', prompt: '16/20 Satzbau: „Sie (pl.) machen gerade Plogging am Strand.“', words: ['Están', 'haciendo', 'plogging', 'en', 'la', 'playa.'], answer: 'Están haciendo plogging en la playa.', explanation: 'Están haciendo plogging en la playa.' },
+                    { id: '8_17', type: 'mc', prompt: '17/20 Kleidung & Farbe: „Pau lleva una camiseta ___ y unos pantalones ___.“', options: ['naranja / negros', 'naranjas / negro', 'naranjo / negros', 'naranja / negra'], answer: 'naranja / negros', explanation: 'naranja ist unveränderlich; pantalones ist männlich Plural (negros).' },
+                    { id: '8_18', type: 'input', prompt: '18/20 Vokabel: „gleichzeitig“', answer: 'al mismo tiempo', explanation: 'al mismo tiempo.' },
+                    { id: '8_19', type: 'mc', prompt: '19/20 W-Frage: „¿___ empieza el nuevo curso escolar? – El lunes.“', options: ['Cuándo', 'Dónde', 'Quién', 'Cómo'], answer: 'Cuándo', explanation: 'El lunes (am Montag) ist eine Zeitangabe → ¿Cuándo? (Wann?).' },
+                    { id: '8_20', type: 'builder', prompt: '20/20 Final-Satz: „Euch gefällt es, in den Wasserpark zu gehen.“', words: ['A', 'vosotros', 'os', 'gusta', 'ir', 'al', 'parque', 'acuático.'], answer: 'A vosotros os gusta ir al parque acuático.', explanation: 'A vosotros os gusta + Infinitiv ir + al parque acuático.' }
+                ]
+            }
+        ];
+
+        /**
+         * HAUPT-ANWENDUNGSLOGIK & STATE MANAGEMENT
+         */
+        const app = {
+            STORAGE_KEY: 'apuntate2_u1_quest_save_v1',
+            state: {
+                xp: 0,
+                streak: 0,
+                maxStreak: 0,
+                unlockedLevel: 1,
+                levelScores: {}, // { levelId: bestPercentage }
+                badges: [],
+                wrongQuestions: [], // Array of question IDs
+                theme: 'light'
+            },
+
+            // Aktuelle Session-Variablen
+            session: {
+                active: false,
+                mode: 'level', // 'level' | 'errors' | 'quick'
+                levelId: null,
+                questions: [],
+                currentIndex: 0,
+                correctCount: 0,
+                sessionWrongIds: [],
+                answered: false,
+                selectedOption: null,
+                builderTokens: [],
+                builderPool: []
+            },
+
+            init() {
+                this.loadState();
+                this.applyTheme();
+                this.updateHUD();
+                this.renderHome();
+                this.switchCheatTab('gerundio');
+                this.setupKeyboardShortcuts();
+            },
+
+            /* --- PERSISTENZ (LOCALSTORAGE + EXPORT/IMPORT) --- */
+            loadState() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        this.state = { ...this.state, ...parsed };
+                    }
+                } catch (e) {
+                    console.warn('Konnte Spielstand nicht laden:', e);
+                }
+            },
+
+            saveState() {
+                try {
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+                    this.updateHUD();
+                } catch (e) {
+                    console.warn('Konnte Spielstand nicht speichern:', e);
+                }
+            },
+
+            exportSaveFile() {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.state, null, 2));
+                const a = document.createElement('a');
+                a.setAttribute("href", dataStr);
+                a.setAttribute("download", `apuntate2_spielstand_${new Date().toISOString().slice(0,10)}.json`);
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                this.showToast('Spielstand-Datei heruntergeladen!', 'success');
+            },
+
+            copySaveCode() {
+                try {
+                    const code = btoa(unescape(encodeURIComponent(JSON.stringify(this.state))));
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = code;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    this.showToast('Speicher-Code in die Zwischenablage kopiert!', 'success');
+                } catch (e) {
+                    this.showToast('Kopieren fehlgeschlagen.', 'error');
+                }
+            },
+
+            importSaveCode() {
+                const input = document.getElementById('import-code-input');
+                const code = input.value.trim();
+                if (!code) return;
+                try {
+                    const jsonStr = decodeURIComponent(escape(atob(code)));
+                    const imported = JSON.parse(jsonStr);
+                    if (typeof imported.xp === 'number') {
+                        this.state = { ...this.state, ...imported };
+                        this.saveState();
+                        this.applyTheme();
+                        this.closeSaveModal();
+                        this.renderHome();
+                        this.showToast('Spielstand erfolgreich geladen!', 'success');
+                        input.value = '';
+                    } else {
+                        throw new Error('Ungültiges Format');
+                    }
+                } catch (e) {
+                    this.showToast('Ungültiger Speicher-Code!', 'error');
+                }
+            },
+
+            importSaveFile(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (typeof imported.xp === 'number') {
+                            this.state = { ...this.state, ...imported };
+                            this.saveState();
+                            this.applyTheme();
+                            this.closeSaveModal();
+                            this.renderHome();
+                            this.showToast('Spielstand aus Datei wiederhergestellt!', 'success');
+                        } else {
+                            throw new Error('Ungültige Datei');
+                        }
+                    } catch (err) {
+                        this.showToast('Datei konnte nicht gelesen werden.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            },
+
+            resetConfirmPending: false,
+            confirmReset() {
+                const btn = document.getElementById('reset-btn');
+                if (!this.resetConfirmPending) {
+                    this.resetConfirmPending = true;
+                    btn.textContent = 'Wirklich alles löschen? Klick erneut!';
+                    btn.classList.add('bg-red-600', 'text-white');
+                    setTimeout(() => {
+                        this.resetConfirmPending = false;
+                        if (btn) {
+                            btn.textContent = 'Zurücksetzen';
+                            btn.classList.remove('bg-red-600', 'text-white');
+                        }
+                    }, 4000);
+                } else {
+                    localStorage.removeItem(this.STORAGE_KEY);
+                    this.state = { xp: 0, streak: 0, maxStreak: 0, unlockedLevel: 1, levelScores: {}, badges: [], wrongQuestions: [], theme: this.state.theme };
+                    this.saveState();
+                    this.closeSaveModal();
+                    this.renderHome();
+                    this.showToast('Fortschritt zurückgesetzt.', 'info');
+                    this.resetConfirmPending = false;
+                }
+            },
+
+            /* --- THEME & HUD --- */
+            toggleTheme() {
+                this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
+                this.applyTheme();
+                this.saveState();
+            },
+
+            applyTheme() {
+                const html = document.documentElement;
+                const icon = document.getElementById('theme-icon');
+                if (this.state.theme === 'dark') {
+                    html.classList.add('dark');
+                    icon.className = 'fa-solid fa-sun text-amber-400';
+                } else {
+                    html.classList.remove('dark');
+                    icon.className = 'fa-solid fa-moon';
+                }
+            },
+
+            updateHUD() {
+                document.getElementById('hud-streak').textContent = this.state.streak;
+                document.getElementById('hud-xp').textContent = this.state.xp;
+                document.getElementById('hud-badges-count').textContent = `${this.state.badges.length}/${BADGES.length}`;
+            },
+
+            unlockBadge(badgeId) {
+                if (!this.state.badges.includes(badgeId)) {
+                    this.state.badges.push(badgeId);
+                    this.saveState();
+                    const badge = BADGES.find(b => b.id === badgeId);
+                    if (badge) {
+                        SoundFX.playLevelUp();
+                        this.showToast(`🏆 Abzeichen freigeschaltet: ${badge.title}!`, 'badge');
+                    }
+                }
+            },
+
+            showToast(msg, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const styles = {
+                    success: 'bg-emerald-600 text-white border-emerald-400',
+                    error: 'bg-red-600 text-white border-red-400',
+                    badge: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white border-yellow-300 font-bold',
+                    info: 'bg-slate-800 text-white border-slate-600'
+                };
+                toast.className = `px-4 py-3 rounded-2xl shadow-xl border text-sm flex items-center gap-2.5 animate-pop-in ${styles[type] || styles.info}`;
+                toast.innerHTML = `<span>${msg}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            },
+
+            /* --- MODALS --- */
+            toggleCheatSheet() {
+                document.getElementById('cheatsheet-modal').classList.toggle('hidden');
+            },
+            switchCheatTab(tabKey) {
+                document.querySelectorAll('.cheat-tab').forEach(btn => {
+                    btn.classList.remove('border-sky-500', 'text-sky-600', 'dark:text-sky-400');
+                    btn.classList.add('border-transparent', 'text-slate-500');
+                });
+                const activeBtn = document.getElementById(`tab-${tabKey}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('border-transparent', 'text-slate-500');
+                    activeBtn.classList.add('border-sky-500', 'text-sky-600', 'dark:text-sky-400');
+                }
+                document.getElementById('cheatsheet-content').innerHTML = CHEATSHEET_DATA[tabKey] || '';
+            },
+            openBadgesModal() {
+                const grid = document.getElementById('badges-grid');
+                grid.innerHTML = BADGES.map(b => {
+                    const unlocked = this.state.badges.includes(b.id);
+                    return `
+                        <div class="p-4 rounded-2xl border ${unlocked ? 'bg-white dark:bg-slate-800/80 border-amber-300 dark:border-amber-700/60 shadow-sm' : 'bg-slate-100/70 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-60'} flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${unlocked ? b.color : 'from-slate-400 to-slate-500'} text-white flex items-center justify-center text-xl shrink-0 shadow">
+                                <i class="fa-solid ${unlocked ? b.icon : 'fa-lock'}"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white text-sm">${b.title}</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">${b.desc}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                document.getElementById('badges-modal').classList.remove('hidden');
+            },
+            closeBadgesModal() { document.getElementById('badges-modal').classList.add('hidden'); },
+            openSaveModal() { document.getElementById('save-modal').classList.remove('hidden'); },
+            closeSaveModal() { document.getElementById('save-modal').classList.add('hidden'); },
+
+            /* --- STARTSEITE / WELTKARTE --- */
+            goHome() {
+                this.session.active = false;
+                this.renderHome();
+            },
+
+            renderHome() {
+                const main = document.getElementById('main-container');
+                const completedCount = Object.values(this.state.levelScores).filter(s => s >= 80).length;
+                const progressPercent = Math.round((completedCount / LEVELS.length) * 100);
+                const wrongCount = this.state.wrongQuestions.length;
+
+                main.innerHTML = `
+                    <!-- Hero / Fortschritts-Karte -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 mb-6 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+                                    Klassenarbeits-Training • NRW Klasse 8
+                                </span>
+                                <h2 class="font-game font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">¡Hola! Bereit für Unidad 1?</h2>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Meistere alle 8 Etappen (ab 80 % schaltet sich das nächste Level frei).</p>
+                            </div>
+
+                            <!-- Schnell-Training & Fehler-Training Buttons -->
+                            <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
+                                <button onclick="app.startQuickMix()" class="btn-3d px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 border-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-shuffle"></i> Zufalls-Mix (10 Fragen)
+                                </button>
+                                ${wrongCount > 0 ? `
+                                <button onclick="app.startErrorTraining()" class="btn-3d px-4 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 border-rose-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-rotate-left"></i> Fehler trainieren (${wrongCount})
+                                </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Gesamt-Fortschrittsbalken -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                                <span>Gesamtfortschritt Unidad 1</span>
+                                <span>${completedCount} / ${LEVELS.length} Levels (${progressPercent}%)</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                                <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Level-Pfad -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${LEVELS.map(lvl => {
+                            const isUnlocked = lvl.id <= this.state.unlockedLevel;
+                            const bestScore = this.state.levelScores[lvl.id];
+                            const isCompleted = bestScore !== undefined && bestScore >= 80;
+
+                            return `
+                                <div onclick="${isUnlocked ? `app.openLevelIntro(${lvl.id})` : ''}"
+                                     class="relative group rounded-3xl p-5 border-2 transition-all ${
+                                        isUnlocked
+                                        ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 cursor-pointer shadow-sm hover:shadow-md'
+                                        : 'bg-slate-100/60 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800/60 opacity-65 cursor-not-allowed'
+                                     }">
+                                    <div class="flex items-start gap-4">
+                                        <!-- Level Icon -->
+                                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${isUnlocked ? lvl.color : 'from-slate-400 to-slate-500'} text-white flex items-center justify-center text-2xl shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                                            <i class="fa-solid ${isUnlocked ? lvl.icon : 'fa-lock'}"></i>
+                                        </div>
+
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-extrabold uppercase tracking-wider ${isUnlocked ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}">
+                                                    Level ${lvl.id} ${lvl.isBoss ? '• Finale' : ''}
+                                                </span>
+                                                ${isCompleted ? `
+                                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1">
+                                                        <i class="fa-solid fa-check"></i> ${bestScore}%
+                                                    </span>
+                                                ` : (bestScore !== undefined ? `
+                                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                                                        Best: ${bestScore}%
+                                                    </span>
+                                                ` : '')}
+                                            </div>
+                                            <h3 class="font-game font-bold text-lg text-slate-900 dark:text-white truncate mt-0.5">${lvl.title}</h3>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${lvl.subtitle}</p>
+                                            <div class="mt-3 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                                <span><i class="fa-solid fa-list-check mr-1"></i> ${lvl.questions.length} Aufgaben</span>
+                                                ${isUnlocked ? `<span class="text-sky-600 dark:text-sky-400 group-hover:translate-x-1 transition-transform">Starten <i class="fa-solid fa-arrow-right"></i></span>` : `<span>Ab 80% in Level ${lvl.id - 1}</span>`}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            },
+
+            /* --- LEVEL-INTRO / GRAMMATIK-ERKLÄRKARTE --- */
+            openLevelIntro(levelId) {
+                const lvl = LEVELS.find(l => l.id === levelId);
+                if (!lvl) return;
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                    <div class="max-w-2xl mx-auto w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-lg animate-pop-in">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${lvl.color} text-white flex items-center justify-center text-xl shadow">
+                                <i class="fa-solid ${lvl.icon}"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Level ${lvl.id} Vorbereitung</span>
+                                <h2 class="font-game font-bold text-2xl text-slate-900 dark:text-white">${lvl.title}</h2>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 mb-6 space-y-3">
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> ${lvl.introCard.title}
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">${lvl.introCard.text}</p>
+                            <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-200">
+                                ${lvl.introCard.bullets.map(b => `<li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-1 text-xs"></i><span>${b}</span></li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="app.goHome()" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm transition-colors">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Zurück
+                            </button>
+                            <button onclick="app.startLevel(${lvl.id})" class="flex-1 btn-3d px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-game font-bold text-lg shadow-md flex items-center justify-center gap-2">
+                                ¡Vamos! Level starten <i class="fa-solid fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            /* --- QUIZ-SESSION STARTEN --- */
+            startLevel(levelId) {
+                const lvl = LEVELS.find(l => l.id === levelId);
+                if (!lvl) return;
+                this.session = {
+                    active: true,
+                    mode: 'level',
+                    levelId: lvl.id,
+                    questions: [...lvl.questions],
+                    currentIndex: 0,
+                    correctCount: 0,
+                    sessionWrongIds: [],
+                    answered: false,
+                    selectedOption: null,
+                    builderTokens: [],
+                    builderPool: []
+                };
+                this.prepareQuestion();
+            },
+
+            startQuickMix() {
+                const allQ = LEVELS.flatMap(l => l.questions);
+                const shuffled = allQ.sort(() => Math.random() - 0.5).slice(0, 10);
+                this.session = {
+                    active: true,
+                    mode: 'quick',
+                    levelId: null,
+                    questions: shuffled,
+                    currentIndex: 0,
+                    correctCount: 0,
+                    sessionWrongIds: [],
+                    answered: false,
+                    selectedOption: null,
+                    builderTokens: [],
+                    builderPool: []
+                };
+                this.prepareQuestion();
+            },
+
+            startErrorTraining() {
+                const allQ = LEVELS.flatMap(l => l.questions);
+                const errorQs = allQ.filter(q => this.state.wrongQuestions.includes(q.id));
+                if (errorQs.length === 0) {
+                    this.showToast('Keine gespeicherten Fehler vorhanden – super!', 'success');
+                    return;
+                }
+                this.session = {
+                    active: true,
+                    mode: 'errors',
+                    levelId: null,
+                    questions: errorQs.sort(() => Math.random() - 0.5),
+                    currentIndex: 0,
+                    correctCount: 0,
+                    sessionWrongIds: [],
+                    answered: false,
+                    selectedOption: null,
+                    builderTokens: [],
+                    builderPool: []
+                };
+                this.prepareQuestion();
+            },
+
+            prepareQuestion() {
+                const q = this.session.questions[this.session.currentIndex];
+                this.session.answered = false;
+                this.session.selectedOption = null;
+                this.session.builderTokens = [];
+
+                if (q.type === 'builder') {
+                    // Wörter mischen (mit Index für eindeutige Zuordnung bei doppelten Wörtern)
+                    this.session.builderPool = q.words
+                        .map((word, idx) => ({ id: idx, word, used: false }))
+                        .sort(() => Math.random() - 0.5);
+                }
+                this.renderQuestion();
+            },
+
+            /* --- FRAGE RENDERN --- */
+            renderQuestion() {
+                const q = this.session.questions[this.session.currentIndex];
+                const total = this.session.questions.length;
+                const progress = Math.round(((this.session.currentIndex) / total) * 100);
+                const main = document.getElementById('main-container');
+
+                let interactionHTML = '';
+
+                if (q.type === 'mc') {
+                    // Optionen nur einmal mischen pro Frage
+                    if (!q._shuffledOptions) {
+                        q._shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+                    }
+                    interactionHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                            ${q._shuffledOptions.map((opt, idx) => `
+                                <button type="button" onclick="app.selectMCOption('${opt.replace(/'/g, "\\'")}')" id="mc-opt-${idx}"
+                                    class="mc-btn text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-sky-400 dark:hover:border-sky-500 font-semibold text-base transition-all flex items-center gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (q.type === 'input') {
+                    const specialChars = ['á', 'é', 'í', 'ó', 'ú', 'ñ', '¿', '¡'];
+                    interactionHTML = `
+                        <div class="mt-4 space-y-3">
+                            <input id="answer-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                placeholder="Antwort auf Spanisch eintippen..."
+                                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold text-lg focus:outline-none focus:border-sky-500 transition-colors">
+
+                            <!-- Klickbare spanische Sonderzeichen-Leiste -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs text-slate-400 mr-1 font-medium">Sonderzeichen:</span>
+                                ${specialChars.map(ch => `
+                                    <button type="button" onclick="app.insertSpecialChar('${ch}')"
+                                        class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-900/50 border border-slate-200 dark:border-slate-700 font-bold text-base text-slate-700 dark:text-slate-200 transition-colors">
+                                        ${ch}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (q.type === 'builder') {
+                    interactionHTML = `
+                        <div class="mt-4 space-y-4">
+                            <!-- Zielbereich für gebauten Satz -->
+                            <div id="builder-target" class="min-h-[64px] p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 flex flex-wrap gap-2 items-center">
+                                ${this.session.builderTokens.length === 0
+                                    ? `<span class="text-sm text-slate-400 italic">Tippe unten auf die Wortbausteine, um den Satz zu bilden...</span>`
+                                    : this.session.builderTokens.map((t, idx) => `
+                                        <button type="button" onclick="app.removeBuilderToken(${idx})"
+                                            class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-bold text-sm sm:text-base shadow-sm hover:bg-sky-600 transition-colors">
+                                            ${t.word}
+                                        </button>
+                                    `).join('')
+                                }
+                            </div>
+
+                            <!-- Wortpool -->
+                            <div id="builder-pool" class="flex flex-wrap gap-2 justify-center pt-1">
+                                ${this.session.builderPool.map((item, idx) => `
+                                    <button type="button" onclick="app.addBuilderToken(${idx})" ${item.used ? 'disabled' : ''}
+                                        class="px-3.5 py-2 rounded-xl border-2 font-bold text-sm sm:text-base transition-all ${
+                                            item.used
+                                            ? 'bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-transparent cursor-default'
+                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-400 text-slate-800 dark:text-slate-100 shadow-sm'
+                                        }">
+                                        ${item.word}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                main.innerHTML = `
+                    <div class="max-w-2xl mx-auto w-full flex-1 flex flex-col justify-between">
+                        <!-- Quiz Header & Fortschritt -->
+                        <div>
+                            <div class="flex items-center gap-3 mb-5">
+                                <button onclick="app.goHome()" title="Abbrechen" class="w-9 h-9 rounded-xl bg-slate-200/70 hover:bg-slate-300/70 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                                <div class="flex-1 h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                                </div>
+                                <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400">${this.session.currentIndex + 1} / ${total}</span>
+                            </div>
+
+                            <!-- Aufgaben-Karte -->
+                            <div id="question-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-md animate-pop-in">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase">
+                                        ${q.type === 'mc' ? 'Auswahl' : (q.type === 'input' ? 'Eintippen' : 'Satzbau')}
+                                    </span>
+                                    <button onclick="app.toggleCheatSheet()" class="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+                                        <i class="fa-solid fa-circle-question"></i> Hilfe / Spickzettel
+                                    </button>
+                                </div>
+
+                                <h3 class="font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">${q.prompt}</h3>
+
+                                ${interactionHTML}
+
+                                <!-- Feedback-Box (erscheint nach Prüfung) -->
+                                <div id="feedback-area" class="hidden mt-5 p-4 rounded-2xl border-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Aktions-Leiste unten -->
+                        <div class="mt-6 flex justify-end">
+                            <button id="action-btn" onclick="app.handleAction()"
+                                class="w-full sm:w-auto btn-3d px-8 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-game font-bold text-lg shadow-md transition-all">
+                                Prüfen <span class="hidden sm:inline text-xs font-sans font-normal opacity-80 ml-1">[Enter]</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Fokus automatisch ins Eingabefeld setzen für Tablet-Tastatur
+                if (q.type === 'input') {
+                    const inputEl = document.getElementById('answer-input');
+                    if (inputEl) inputEl.focus();
+                }
+            },
+
+            /* --- INTERAKTIONEN IN DER FRAGE --- */
+            selectMCOption(opt) {
+                if (this.session.answered) return;
+                this.session.selectedOption = opt;
+                document.querySelectorAll('.mc-btn').forEach(btn => {
+                    const text = btn.querySelector('span:last-child').textContent;
+                    if (text === opt) {
+                        btn.classList.add('border-sky-500', 'bg-sky-50', 'dark:bg-sky-950/50', 'ring-2', 'ring-sky-500/30');
+                    } else {
+                        btn.classList.remove('border-sky-500', 'bg-sky-50', 'dark:bg-sky-950/50', 'ring-2', 'ring-sky-500/30');
+                    }
+                });
+            },
+
+            insertSpecialChar(char) {
+                const input = document.getElementById('answer-input');
+                if (!input || this.session.answered) return;
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+                const val = input.value;
+                input.value = val.substring(0, start) + char + val.substring(end);
+                input.focus();
+                input.setSelectionRange(start + 1, start + 1);
+            },
+
+            addBuilderToken(poolIdx) {
+                if (this.session.answered) return;
+                const item = this.session.builderPool[poolIdx];
+                if (!item || item.used) return;
+                item.used = true;
+                this.session.builderTokens.push({ poolIdx, word: item.word });
+                this.renderQuestion();
+            },
+
+            removeBuilderToken(tokenIdx) {
+                if (this.session.answered) return;
+                const removed = this.session.builderTokens.splice(tokenIdx, 1)[0];
+                if (removed) {
+                    this.session.builderPool[removed.poolIdx].used = false;
+                }
+                this.renderQuestion();
+            },
+
+            /* --- ANTWORT PRÜFEN & WEITER --- */
+            normalizeText(str) {
+                return str
+                    .trim()
+                    .toLowerCase()
+                    .replace(/\s+/g, ' ')
+                    .replace(/^[¿¡]+|[?!.]+$/g, '');
+            },
+
+            handleAction() {
+                if (!this.session.answered) {
+                    this.checkAnswer();
+                } else {
+                    this.nextQuestion();
+                }
+            },
+
+            checkAnswer() {
+                const q = this.session.questions[this.session.currentIndex];
+                let userAnswer = '';
+
+                if (q.type === 'mc') {
+                    if (!this.session.selectedOption) {
+                        this.showToast('Bitte wähle zuerst eine Antwort aus!', 'info');
+                        return;
+                    }
+                    userAnswer = this.session.selectedOption;
+                } else if (q.type === 'input') {
+                    const inputEl = document.getElementById('answer-input');
+                    userAnswer = inputEl ? inputEl.value.trim() : '';
+                    if (!userAnswer) {
+                        this.showToast('Bitte tippe zuerst deine Antwort ein!', 'info');
+                        inputEl.focus();
+                        return;
+                    }
+                    inputEl.disabled = true;
+                } else if (q.type === 'builder') {
+                    if (this.session.builderTokens.length === 0) {
+                        this.showToast('Bitte baue zuerst den Satz zusammen!', 'info');
+                        return;
+                    }
+                    userAnswer = this.session.builderTokens.map(t => t.word).join(' ');
+                }
+
+                // Vergleich (inkl. alternativer Schreibweisen, aber Akzente werden geprüft & freundlich erklärt)
+                const normUser = this.normalizeText(userAnswer);
+                const validAnswers = [q.answer, ...(q.altAnswers || [])].map(a => this.normalizeText(a));
+                const isCorrect = validAnswers.includes(normUser);
+
+                // Prüfen, ob nur Akzent/Satzzeichen gefehlt hat
+                const stripAccents = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                const accentWarning = !isCorrect && validAnswers.some(a => stripAccents(a) === stripAccents(normUser));
+
+                this.session.answered = true;
+                const feedbackArea = document.getElementById('feedback-area');
+                const actionBtn = document.getElementById('action-btn');
+                const card = document.getElementById('question-card');
+
+                if (isCorrect) {
+                    SoundFX.playCorrect();
+                    this.session.correctCount++;
+                    this.state.xp += 15;
+                    this.state.streak++;
+                    if (this.state.streak > this.state.maxStreak) this.state.maxStreak = this.state.streak;
+
+                    // Aus Fehlerliste entfernen, falls richtig gelöst
+                    this.state.wrongQuestions = this.state.wrongQuestions.filter(id => id !== q.id);
+
+                    // Abzeichen prüfen
+                    this.unlockBadge('first_step');
+                    if (this.state.streak >= 5) this.unlockBadge('streak_5');
+
+                    card.classList.add('animate-bounce-short');
+                    feedbackArea.className = 'mt-5 p-4 rounded-2xl border-2 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-900 dark:text-emerald-200 animate-pop-in';
+                    feedbackArea.innerHTML = `
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-2xl text-emerald-500 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold text-base">¡Muy bien! (+15 XP)</p>
+                                <p class="text-sm mt-0.5">${q.explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    SoundFX.playWrong();
+                    this.state.streak = 0;
+                    this.session.sessionWrongIds.push(q.id);
+                    if (!this.state.wrongQuestions.includes(q.id)) {
+                        this.state.wrongQuestions.push(q.id);
+                    }
+
+                    card.classList.add('animate-shake');
+                    feedbackArea.className = 'mt-5 p-4 rounded-2xl border-2 bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-900 dark:text-rose-200 animate-pop-in';
+                    feedbackArea.innerHTML = `
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-xmark text-2xl text-rose-500 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold text-base">${accentWarning ? 'Fast! Achte auf den Akzent / die Schreibweise:' : 'Nicht ganz richtig:'}</p>
+                                <p class="text-sm font-bold mt-1">Richtig: <span class="underline">${q.answer}</span></p>
+                                <p class="text-xs sm:text-sm mt-1 opacity-90">${q.explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                this.saveState();
+                actionBtn.innerHTML = `Weiter <span class="hidden sm:inline text-xs font-sans font-normal opacity-80 ml-1">[Enter]</span>`;
+                actionBtn.className = `w-full sm:w-auto btn-3d px-8 py-3.5 rounded-2xl ${isCorrect ? 'bg-emerald-500 hover:bg-emerald-400 border-emerald-700' : 'bg-sky-500 hover:bg-sky-400 border-sky-700'} text-white font-game font-bold text-lg shadow-md transition-all`;
+            },
+
+            nextQuestion() {
+                if (this.session.currentIndex + 1 < this.session.questions.length) {
+                    this.session.currentIndex++;
+                    this.prepareQuestion();
+                } else {
+                    this.finishSession();
+                }
+            },
+
+            /* --- LEVEL-ABSCHLUSS & AUSWERTUNG --- */
+            finishSession() {
+                this.session.active = false;
+                const total = this.session.questions.length;
+                const correct = this.session.correctCount;
+                const percent = Math.round((correct / total) * 100);
+                const passed = percent >= 80;
+
+                // Bonus XP für Abschluss
+                const bonusXP = passed ? 50 : 15;
+                this.state.xp += bonusXP;
+
+                if (this.session.mode === 'level' && this.session.levelId) {
+                    const lvl = LEVELS.find(l => l.id === this.session.levelId);
+                    const prevBest = this.state.levelScores[lvl.id] || 0;
+                    if (percent > prevBest) this.state.levelScores[lvl.id] = percent;
+
+                    if (passed) {
+                        SoundFX.playLevelUp();
+                        if (lvl.id === this.state.unlockedLevel && lvl.id < LEVELS.length) {
+                            this.state.unlockedLevel = lvl.id + 1;
+                        }
+                        if (lvl.badgeReward && !lvl.isBoss) {
+                            this.unlockBadge(lvl.badgeReward);
+                        }
+                        if (lvl.isBoss && percent >= 85) {
+                            this.unlockBadge('champion');
+                        }
+                    }
+                } else if (this.session.mode === 'errors' && passed) {
+                    this.unlockBadge('error_hunter');
+                }
+
+                this.saveState();
+
+                // Schulnoten-Einschätzung für das Boss-Level
+                let gradeText = '';
+                if (this.session.mode === 'level' && this.session.levelId === 8) {
+                    let note = '5 (Mangelhaft)';
+                    if (percent >= 92) note = '1 (Sehr gut)';
+                    else if (percent >= 80) note = '2 (Gut)';
+                    else if (percent >= 65) note = '3 (Befriedigend)';
+                    else if (percent >= 50) note = '4 (Ausreichend)';
+                    gradeText = `<div class="mt-2 inline-block px-4 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold text-sm">Probearbeits-Note: ${note}</div>`;
+                }
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                    <div class="max-w-xl mx-auto w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 text-center shadow-xl animate-pop-in">
+                        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br ${passed ? 'from-amber-400 to-orange-500' : 'from-sky-400 to-blue-600'} text-white flex items-center justify-center text-4xl shadow-lg mb-4">
+                            <i class="fa-solid ${passed ? 'fa-trophy' : 'fa-dumbbell'}"></i>
+                        </div>
+
+                        <h2 class="font-game font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+                            ${passed ? '¡Fantástico! Etappe geschafft!' : 'Gutes Training! Weiter so!'}
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            ${passed ? 'Du hast mindestens 80 % erreicht und bist bereit für den nächsten Schritt.' : 'Ab 80 % wird das nächste Level freigeschaltet. Versuch es direkt noch einmal!'}
+                        </p>
+                        ${gradeText}
+
+                        <div class="grid grid-cols-3 gap-3 my-6">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="block text-xs text-slate-400 font-bold uppercase">Ergebnis</span>
+                                <span class="font-game font-bold text-2xl ${passed ? 'text-emerald-500' : 'text-amber-500'}">${percent}%</span>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="block text-xs text-slate-400 font-bold uppercase">Richtig</span>
+                                <span class="font-game font-bold text-2xl text-slate-800 dark:text-white">${correct}/${total}</span>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <span class="block text-xs text-slate-400 font-bold uppercase">Bonus</span>
+                                <span class="font-game font-bold text-2xl text-amber-500">+${bonusXP} XP</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button onclick="app.goHome()" class="flex-1 btn-3d px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-game font-bold text-lg shadow">
+                                Zur Übersicht
+                            </button>
+                            ${this.session.sessionWrongIds.length > 0 ? `
+                                <button onclick="app.startErrorTraining()" class="flex-1 btn-3d px-5 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 border-rose-700 text-white font-game font-bold text-base shadow">
+                                    Fehler direkt üben (${this.session.sessionWrongIds.length})
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            },
+
+            /* --- TASTATUR-STEUERUNG FÜR TABLET MIT TASTATUR --- */
+            setupKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.session.active) return;
+
+                    // Enter löst "Prüfen" bzw. "Weiter" aus
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.handleAction();
+                        return;
+                    }
+
+                    // Zifferntasten 1-4 wählen bei Multiple Choice die Option aus
+                    const q = this.session.questions[this.session.currentIndex];
+                    if (q && q.type === 'mc' && !this.session.answered && ['1', '2', '3', '4'].includes(e.key)) {
+                        const idx = parseInt(e.key, 10) - 1;
+                        if (q._shuffledOptions && q._shuffledOptions[idx]) {
+                            this.selectMCOption(q._shuffledOptions[idx]);
+                        }
+                    }
+                });
+            }
+        };
+
+        // App nach dem Laden starten
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
